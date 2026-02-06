@@ -12,6 +12,14 @@ export interface ImageOptions {
    * @default undefined
    */
   absoluteRoot?: string
+  /**
+   * prefix to append to both asset output path and base URL
+   * useful for organizing images in subdirectories
+   * @default ''
+   * @example
+   * outputPathPrefix: 'media/' -> assets saved to 'public/static/media/image.png', url '/static/media/image.png'
+   */
+  outputPathPrefix?: string
   // /**
   //  * allow remote url
   //  * @default false
@@ -22,7 +30,7 @@ export interface ImageOptions {
 /**
  * Image schema
  */
-export const image = ({ absoluteRoot }: ImageOptions = {}) =>
+export const image = ({ absoluteRoot, outputPathPrefix = '' }: ImageOptions = {}) =>
   string().transform<Image>(async (value, { meta, addIssue }) => {
     try {
       if (absoluteRoot && /^\//.test(value)) {
@@ -43,8 +51,9 @@ export const image = ({ absoluteRoot }: ImageOptions = {}) =>
       // }
 
       const { output } = meta.config
+      const assetName = outputPathPrefix + output.name
       // process asset as relative path
-      return await processAsset(value, meta.path, output.name, output.base, true)
+      return await processAsset(value, meta.path, assetName, output.base, true)
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
       addIssue({ fatal: true, code: 'custom', message })
